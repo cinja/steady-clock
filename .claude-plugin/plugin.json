@@ -1,0 +1,31 @@
+{
+  "name": "steady-clock",
+  "displayName": "Steady Clock",
+  "version": "1.0.0",
+  "description": "Claude Code plugin that lets Claude keep to a time budget: puts the session start into the system prompt and hands Claude the current local time at a set interval while it works, and with your next prompt after a pause.",
+  "author": {
+    "name": "Cinja Kirchheim",
+    "url": "https://github.com/cinja"
+  },
+  "repository": "https://github.com/cinja/steady-clock",
+  "homepage": "https://github.com/cinja/steady-clock#readme",
+  "license": "MIT",
+  "icon": ".claude-plugin/icon.png",
+  "keywords": [
+    "time",
+    "clock",
+    "time-budget",
+    "timer",
+    "session",
+    "context"
+  ],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "intervalMinutes": {
+      "type": "number",
+      "title": "Interval (minutes)",
+      "description": "Time between time notes while Claude works (at least 1).",
+      "default": 15
+    }
+  }
+}

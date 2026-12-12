@@ -36,6 +36,6 @@ Public repository: https://github.com/cinja/steady-clock (MIT). Users install wi
 - Use LF line endings.
 - Run `claude plugin validate . --strict` and `claude plugin test .` before every commit.
 - Keep the plugin `name` stable, because changing it breaks installs.
-- Version with Semantic Versioning 2.0.0; bump `version` in `plugin.json` for each release.
+- Version with Semantic Versioning 2.0.0; bump `version` in `plugin.json` for each release, without git tags.
 - Keep the description identical in `plugin.json`, both places in `marketplace.json` and the GitHub repository (`gh repo edit cinja/steady-clock --description`), and update all of them together.
 - Keep `plugin.json`, the README (including Limitations and Security) and this file in step with behavior changes.

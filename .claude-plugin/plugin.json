@@ -1,7 +1,7 @@
 {
   "name": "steady-clock",
   "displayName": "Steady Clock",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Claude Code plugin that lets Claude keep to a time budget: hands Claude the current local time with your first prompt, at a set interval while it works, and with your next prompt after a pause.",
   "author": {
     "name": "Cinja Kirchheim",

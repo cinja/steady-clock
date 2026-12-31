@@ -19,8 +19,9 @@ Public repository: https://github.com/cinja/steady-clock (MIT). Users install wi
 
 - `session.start` starts a `$.clock.every` timer that appends the time via `$.session.append` while a main-loop turn runs.
 - `session.end` cancels the timer; a config change reloads the module, which restarts it.
-- `prompt.compose` adds one stable section with the session start at the end of the system prompt.
-- `prompt.submit` appends the time via `$.session.append` before `next(e)`, leaving the prompt unchanged, only when the last note is at least one interval old; the session start counts as the first note.
+- `session.load` (`/clear`, `/resume`, a rewind) restarts the timer and resets the last note once the swap is done; the session start is reset too, except on a rewind.
+- The system prompt stays untouched, for the prompt cache; the first note of a conversation says what the notes are for.
+- `prompt.submit` appends the time via `$.session.append` before `next(e)`, leaving the prompt unchanged, on the first prompt and whenever the last note is at least one interval old.
 
 ## Commands
 

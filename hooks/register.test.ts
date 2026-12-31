@@ -14,7 +14,6 @@ function engine(on: On) {
   on('turn.start', (_, e) => ({ turnId: e.turnId }))
   on('turn.complete', (_, e) => ({ text: e.answer }))
   on('prompt.submit', (_, e) => ({ text: e.text, context: e.context }))
-  on('prompt.compose', () => ({ sections: [{ id: 'intro', text: 'intro', scope: 'shared' }] }))
 }
 
 const texts = (session: ReturnType<typeof mock.session>) =>
@@ -22,15 +21,6 @@ const texts = (session: ReturnType<typeof mock.session>) =>
     const block = row.message.content[0]
     return block?.type === 'text' ? block.text : ''
   })
-
-const COMPOSE = {
-  model: 'claude-opus-5-5',
-  promptModel: 'claude-opus-5-5',
-  surfaces: ['terminal'],
-  tools: [],
-  outputStyle: null,
-  traits: [],
-} as const
 
 const complete = (turnId: string) =>
   ({ turnId, answer: '', durationMs: 0, isAborted: false, reason: 'answer' }) as const
@@ -111,22 +101,6 @@ test('the interval comes from the options', { options: { intervalMinutes: 1 } },
   expect(texts(session)).toHaveLength(3)
 })
 
-test('the system prompt ends with the session start, the same on every request', async ($, on) => {
-  const clock = mock.clock(on, { now: T0 })
-  engine(on)
-
-  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
-  const first = await $.prompt.compose(COMPOSE)
-  await clock.advance(10 * MIN)
-  const later = await $.prompt.compose(COMPOSE)
-
-  const last = first.sections.at(-1)
-  expect(last?.id).toBe('steady-clock:start')
-  expect(last?.scope).toBe('session')
-  expect(last?.text).toContain(`This session started at ${formatLocal(T0)}`)
-  expect(later.sections.at(-1)?.text).toBe(last?.text)
-})
-
 const submit = (text: string) => ({ text, wait: false, origin: { kind: 'composer' } }) as const
 
 test('a prompt brings the time along at most once per interval, as its own row', async ($, on) => {
@@ -135,7 +109,6 @@ test('a prompt brings the time along at most once per interval, as its own row',
   engine(on)
 
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
-  await clock.advance(15 * MIN)
   const first = await $.prompt.submit(submit('hi'))
   expect(first.text).toBe('hi')
   expect(first.context ?? []).toHaveLength(0)
@@ -149,18 +122,35 @@ test('a prompt brings the time along at most once per interval, as its own row',
   await clock.advance(1 * MIN)
   await $.prompt.submit(submit('continue'))
   expect(texts(session)).toHaveLength(2)
-  expect(texts(session)[1]).toContain('Session running for 30 min')
+  expect(texts(session)[1]).toContain('Session running for 15 min')
+  expect(texts(session)[1]).not.toContain('time budget')
 })
 
-test('the session start counts as the first note', async ($, on) => {
-  const clock = mock.clock(on, { now: T0 })
+test('the first note says what the notes are for', async ($, on) => {
+  mock.clock(on, { now: T0 })
   const session = mock.session(on)
   engine(on)
 
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
-  await clock.advance(1 * MIN)
   await $.prompt.submit(submit('hi'))
-  expect(texts(session)).toHaveLength(0)
+  expect(texts(session)[0]).toContain(`Current time: ${formatLocal(T0)}`)
+  expect(texts(session)[0]).toContain('time budget')
+})
+
+// The kit cannot answer `session.load` with `{ id }`, which is core's alone, so
+// a swap that goes through is checked in a real session.
+test('a refused swap changes nothing', async ($, on) => {
+  const clock = mock.clock(on, { now: T0 })
+  const session = mock.session(on)
+  engine(on)
+  on('session.load', () => ({ skip: 'on hold' }))
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await $.prompt.submit(submit('hi'))
+  await clock.advance(5 * MIN)
+  await $.session.load({})
+  await $.prompt.submit(submit('and'))
+  expect(texts(session)).toHaveLength(1)
 })
 
 test('a timer note counts as the last note for prompts', async ($, on) => {

@@ -8,9 +8,11 @@ Claude has no clock of its own. Steady Clock hands it the local time and the ela
 
 ## How it works
 
-- **System prompt:** ends with the session's start time. The text stays the same for the whole session, so the prompt cache keeps holding.
+- **First prompt:** the current time comes along, with a line on what the notes are for. The same goes for the first prompt after `/clear`, `/resume` or a rewind.
 - **While Claude works:** a timer appends the current time to the conversation once per interval. An idle session gets no notes.
-- **On a prompt:** the current time comes along when the last note is at least one interval old, so a busy back-and-forth gets no extra notes.
+- **On a later prompt:** the current time comes along when the last note is at least one interval old, so a busy back-and-forth gets no extra notes.
+
+Notes are only ever appended to the conversation. The system prompt stays untouched, so the prompt cache keeps holding, also across sessions and on resume.
 
 A note reads:
 

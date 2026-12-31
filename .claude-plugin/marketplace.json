@@ -1,6 +1,6 @@
 {
   "name": "steady-clock",
-  "description": "Claude Code plugin that lets Claude keep to a time budget: puts the session start into the system prompt and hands Claude the current local time at a set interval while it works, and with your next prompt after a pause.",
+  "description": "Claude Code plugin that lets Claude keep to a time budget: hands Claude the current local time with your first prompt, at a set interval while it works, and with your next prompt after a pause.",
   "owner": {
     "name": "Cinja Kirchheim"
   },
@@ -8,7 +8,7 @@
     {
       "name": "steady-clock",
       "source": "./",
-      "description": "Claude Code plugin that lets Claude keep to a time budget: puts the session start into the system prompt and hands Claude the current local time at a set interval while it works, and with your next prompt after a pause."
+      "description": "Claude Code plugin that lets Claude keep to a time budget: hands Claude the current local time with your first prompt, at a set interval while it works, and with your next prompt after a pause."
     }
   ]
 }
